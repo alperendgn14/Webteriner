@@ -27,12 +27,33 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Hesap/GirisYap";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IKlinikYonetimServisi, KlinikYonetimServisi>();
 builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
 builder.Services.AddScoped<IEvcilHayvanServisi, EvcilHayvanServisi>();
 builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
+builder.Services.AddScoped<IRaporlamaServisi, RaporlamaServisi>();
 
 var app = builder.Build();
 await VeriTohumlama.BaslatAsync(app.Services);
