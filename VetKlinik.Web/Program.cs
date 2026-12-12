@@ -32,6 +32,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IKlinikYonetimServisi, KlinikYonetimServisi>();
 builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
 builder.Services.AddScoped<IEvcilHayvanServisi, EvcilHayvanServisi>();
+builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
 
 var app = builder.Build();
 await VeriTohumlama.BaslatAsync(app.Services);

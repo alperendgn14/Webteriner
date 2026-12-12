@@ -1,0 +1,95 @@
+﻿@using VetKlinik.Web.Models.Enums
+@model List<VetKlinik.Web.Models.Entities.Randevu>
+@{
+    bool adminMi = ViewBag.AdminMi ?? false;
+    bool veterinerMi = ViewBag.VeterinerMi ?? false;
+    RandevuDurumu? seciliDurum = ViewBag.SeciliDurum;
+    ViewData["Title"] = adminMi ? "Tüm Randevular" : (veterinerMi ? "Hekim Randevularım" : "Randevularım");
+
+    string DurumRozeti(RandevuDurumu durum) => durum switch
+    {
+        RandevuDurumu.Bekliyor => "bg-warning text-dark",
+        RandevuDurumu.Onaylandi => "bg-primary",
+        RandevuDurumu.Reddedildi => "bg-danger",
+        RandevuDurumu.Tamamlandi => "bg-success",
+        RandevuDurumu.IptalEdildi => "bg-secondary",
+        _ => "bg-light text-dark"
+    };
+
+    string DurumMetni(RandevuDurumu durum) => durum switch
+    {
+        RandevuDurumu.Bekliyor => "Bekliyor",
+        RandevuDurumu.Onaylandi => "Onaylandı",
+        RandevuDurumu.Reddedildi => "Reddedildi",
+        RandevuDurumu.Tamamlandi => "Tamamlandı",
+        RandevuDurumu.IptalEdildi => "İptal Edildi",
+        _ => durum.ToString()
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@ViewData["Title"]</h2>
+    @if (!veterinerMi)
+    {
+        <a asp-action="Ekle" class="btn btn-primary">+ Yeni Randevu Al</a>
+    }
+</div>
+
+<div class="mb-3">
+    <div class="btn-group btn-group-sm" role="group">
+        <a asp-action="Index" class="btn @(seciliDurum is null ? "btn-dark" : "btn-outline-dark")">Tümü</a>
+        <a asp-action="Index" asp-route-durum="@RandevuDurumu.Bekliyor" class="btn @(seciliDurum == RandevuDurumu.Bekliyor ? "btn-warning" : "btn-outline-warning")">Bekliyor</a>
+        <a asp-action="Index" asp-route-durum="@RandevuDurumu.Onaylandi" class="btn @(seciliDurum == RandevuDurumu.Onaylandi ? "btn-primary" : "btn-outline-primary")">Onaylandı</a>
+        <a asp-action="Index" asp-route-durum="@RandevuDurumu.Tamamlandi" class="btn @(seciliDurum == RandevuDurumu.Tamamlandi ? "btn-success" : "btn-outline-success")">Tamamlandı</a>
+        <a asp-action="Index" asp-route-durum="@RandevuDurumu.Reddedildi" class="btn @(seciliDurum == RandevuDurumu.Reddedildi ? "btn-danger" : "btn-outline-danger")">Reddedildi</a>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Görüntülenecek randevu kaydı bulunmuyor.</div>
+}
+else
+{
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Tarih / Saat</th>
+                <th>Evcil Hayvan</th>
+                @if (adminMi || veterinerMi)
+                {
+                    <th>Sahip</th>
+                }
+                <th>Hizmet</th>
+                <th>Veteriner</th>
+                <th>Süre / Ücret</th>
+                <th>Durum</th>
+                <th class="text-end">İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var r in Model)
+        {
+            var bitis = r.BaslangicZamani.AddMinutes(r.SureDakika);
+            <tr>
+                <td>
+                    <strong>@r.BaslangicZamani.ToString("dd.MM.yyyy")</strong><br />
+                    <small class="text-muted">@r.BaslangicZamani.ToString("HH:mm") - @bitis.ToString("HH:mm")</small>
+                </td>
+                <td>@r.EvcilHayvan.Ad <small class="text-muted">(@r.EvcilHayvan.Tur)</small></td>
+                @if (adminMi || veterinerMi)
+                {
+                    <td>@r.EvcilHayvan.Sahip.AdSoyad</td>
+                }
+                <td>@r.Hizmet.Ad</td>
+                <td>@r.Veteriner.AdSoyad</td>
+                <td>@r.SureDakika dk / @r.Ucret.ToString("N0") ₺</td>
+                <td><span class="badge @DurumRozeti(r.Durum)">@DurumMetni(r.Durum)</span></td>
+                <td class="text-end">
+                    <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

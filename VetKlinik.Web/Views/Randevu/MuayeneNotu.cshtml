@@ -1,0 +1,36 @@
+﻿@model VetKlinik.Web.Models.ViewModels.MuayeneNotuViewModel
+@{
+    var randevu = (VetKlinik.Web.Models.Entities.Randevu)ViewBag.Randevu;
+    ViewData["Title"] = $"Muayene Notu - Randevu #{randevu.Id}";
+}
+
+<h2 class="mb-3">Muayene Notu Girişi</h2>
+
+<div class="alert alert-light border mb-3">
+    <strong>Evcil Hayvan:</strong> @randevu.EvcilHayvan.Ad (@randevu.EvcilHayvan.Tur) |
+    <strong>Hizmet:</strong> @randevu.Hizmet.Ad |
+    <strong>Tarih:</strong> @randevu.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")
+</div>
+
+<div class="row">
+    <div class="col-md-7">
+        <form asp-action="MuayeneNotu" method="post">
+            <input type="hidden" asp-for="RandevuId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="MuayeneNotu" class="form-label"></label>
+                <textarea asp-for="MuayeneNotu" class="form-control" rows="5"
+                          placeholder="Muayene bulguları, uygulanan tedavi ve sonraki kontroller..."></textarea>
+                <span asp-validation-for="MuayeneNotu" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">Kaydet ve Tamamla</button>
+            <a asp-action="Detay" asp-route-id="@Model.RandevuId" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,113 @@
+﻿@using VetKlinik.Web.Models.Enums
+@model VetKlinik.Web.Models.Entities.Randevu
+@{
+    ViewData["Title"] = $"Randevu #{Model.Id}";
+    bool adminMi = ViewBag.AdminMi ?? false;
+    bool veterinerMi = ViewBag.VeterinerMi ?? false;
+    string kullaniciId = ViewBag.KullaniciId ?? string.Empty;
+
+    bool ilgiliVeterinerMi = veterinerMi && Model.Veteriner.KullaniciId == kullaniciId;
+    bool sahibiMi = Model.EvcilHayvan.SahipId == kullaniciId;
+    bool yonetebilirMi = adminMi || ilgiliVeterinerMi;
+    var bitis = Model.BaslangicZamani.AddMinutes(Model.SureDakika);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Randevu Detayı #@Model.Id</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">Randevulara Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Durum</dt>
+                    <dd class="col-sm-8"><strong>@Model.Durum</strong></dd>
+
+                    <dt class="col-sm-4">Tarih ve Saat</dt>
+                    <dd class="col-sm-8">@Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") - @bitis.ToString("HH:mm") (@Model.SureDakika dk)</dd>
+
+                    <dt class="col-sm-4">Evcil Hayvan</dt>
+                    <dd class="col-sm-8">
+                        <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">
+                            @Model.EvcilHayvan.Ad (@Model.EvcilHayvan.Tur - @Model.EvcilHayvan.Irk)
+                        </a>
+                    </dd>
+
+                    <dt class="col-sm-4">Hayvan Sahibi</dt>
+                    <dd class="col-sm-8">@Model.EvcilHayvan.Sahip.AdSoyad (@Model.EvcilHayvan.Sahip.Email)</dd>
+
+                    <dt class="col-sm-4">Klinik / Hekim</dt>
+                    <dd class="col-sm-8">@Model.Veteriner.Klinik.Ad — @Model.Veteriner.AdSoyad</dd>
+
+                    <dt class="col-sm-4">Hizmet / Ücret</dt>
+                    <dd class="col-sm-8">@Model.Hizmet.Ad — @Model.Ucret.ToString("N0") ₺</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <strong>Muayene Notu</strong>
+                @if (yonetebilirMi && (Model.Durum == RandevuDurumu.Onaylandi || Model.Durum == RandevuDurumu.Tamamlandi))
+                {
+                    <a asp-action="MuayeneNotu" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">
+                        @(string.IsNullOrWhiteSpace(Model.MuayeneNotu) ? "Muayene Notu Gir" : "Notu Düzenle")
+                    </a>
+                }
+            </div>
+            <div class="card-body">
+                @if (string.IsNullOrWhiteSpace(Model.MuayeneNotu))
+                {
+                    <span class="text-muted">Henüz muayene notu girilmemiş.</span>
+                }
+                else
+                {
+                    <p class="mb-0">@Model.MuayeneNotu</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light"><strong>İşlemler</strong></div>
+            <div class="card-body d-grid gap-2">
+                @if (yonetebilirMi && Model.Durum == RandevuDurumu.Bekliyor)
+                {
+                    <form asp-action="Onayla" asp-route-id="@Model.Id" method="post">
+                        <button type="submit" class="btn btn-success w-100">Randevuyu Onayla</button>
+                    </form>
+                    <form asp-action="Reddet" asp-route-id="@Model.Id" method="post"
+                          onsubmit="return confirm('Bu randevuyu reddetmek istediğinize emin misiniz?');">
+                        <button type="submit" class="btn btn-danger w-100">Randevuyu Reddet</button>
+                    </form>
+                }
+
+                @if (yonetebilirMi && Model.Durum == RandevuDurumu.Onaylandi)
+                {
+                    <a asp-action="MuayeneNotu" asp-route-id="@Model.Id" class="btn btn-primary w-100">
+                        Muayene Notu Gir ve Tamamla
+                    </a>
+                }
+
+                @if ((yonetebilirMi || sahibiMi) && (Model.Durum == RandevuDurumu.Bekliyor || Model.Durum == RandevuDurumu.Onaylandi))
+                {
+                    <form asp-action="IptalEt" asp-route-id="@Model.Id" method="post"
+                          onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
+                        <button type="submit" class="btn btn-outline-warning w-100">Randevuyu İptal Et</button>
+                    </form>
+                }
+
+                @if (adminMi || (sahibiMi && Model.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Reddedildi or RandevuDurumu.IptalEdildi))
+                {
+                    <form asp-action="Sil" asp-route-id="@Model.Id" method="post"
+                          onsubmit="return confirm('Randevu kaydını kalıcı olarak silmek istediğinize emin misiniz?');">
+                        <button type="submit" class="btn btn-outline-danger w-100">Kaydı Sil</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

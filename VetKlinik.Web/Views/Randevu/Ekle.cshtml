@@ -1,0 +1,134 @@
+﻿@model VetKlinik.Web.Models.ViewModels.RandevuOlusturViewModel
+@{
+    ViewData["Title"] = "Yeni Randevu Al";
+    bool hayvanVarMi = ViewBag.HayvanVarMi ?? false;
+}
+
+<h2 class="mb-3">Yeni Randevu Al</h2>
+
+@if (!hayvanVarMi)
+{
+    <div class="alert alert-warning">
+        Randevu alabilmek için önce en az bir evcil hayvan kaydı oluşturmalısınız.
+        <div class="mt-2">
+            <a asp-controller="EvcilHayvan" asp-action="Ekle" class="btn btn-sm btn-primary">Evcil Hayvan Ekle</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-md-6">
+            <form asp-action="Ekle" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="EvcilHayvanId" class="form-label"></label>
+                    <select asp-for="EvcilHayvanId" asp-items="ViewBag.EvcilHayvanlar" class="form-select"></select>
+                    <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="HizmetId" class="form-label"></label>
+                    <select asp-for="HizmetId" asp-items="ViewBag.Hizmetler" class="form-select" id="hizmetSecimi"></select>
+                    <span asp-validation-for="HizmetId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Tarih" class="form-label"></label>
+                    <input asp-for="Tarih" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" id="tarihSecimi" />
+                    <span asp-validation-for="Tarih" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="VeterinerId" class="form-label"></label>
+                    <select asp-for="VeterinerId" asp-items="ViewBag.Veterinerler" class="form-select" id="veterinerSecimi"></select>
+                    <span asp-validation-for="VeterinerId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Saat" class="form-label"></label>
+                    <input asp-for="Saat" type="time" asp-format="{0:HH:mm}" class="form-control" id="saatSecimi" />
+                    <span asp-validation-for="Saat" class="text-danger"></span>
+                    <div class="form-text">Sağdaki uygun saat butonlarına tıklayarak otomatik doldurabilirsiniz.</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Randevu Talebi Oluştur</button>
+                <a asp-action="Index" class="btn btn-secondary">İptal</a>
+            </form>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <strong>Seçili Gün İçin Uygun Saatler</strong>
+                    <button type="button" id="uygunSaatleriGetirBtn" class="btn btn-sm btn-outline-primary">Yenile</button>
+                </div>
+                <div class="card-body" id="uygunSaatlerAlani">
+                    <p class="text-muted mb-0">Uygun saatler yükleniyor...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(function () {
+            function uygunSaatleriYukle() {
+                var hizmetId = $('#hizmetSecimi').val();
+                var tarih = $('#tarihSecimi').val();
+                if (!hizmetId || !tarih) return;
+
+                $('#uygunSaatlerAlani').html('<p class="text-muted mb-0">Uygun saatler kontrol ediliyor...</p>');
+
+                $.getJSON('/Randevu/UygunSaatler', { hizmetId: hizmetId, tarih: tarih }, function (veriler) {
+                    if (!veriler || veriler.length === 0) {
+                        $('#uygunSaatlerAlani').html(
+                            '<div class="alert alert-warning mb-0">Seçilen hizmet ve tarih için uygun müsaitlik bulunamadı. (Hafta içi bir tarih seçmeyi deneyin.)</div>'
+                        );
+                        return;
+                    }
+
+                    // Sonuçları veteriner bazında grupla
+                    var gruplar = {};
+                    veriler.forEach(function (s) {
+                        if (!gruplar[s.veterinerId]) {
+                            gruplar[s.veterinerId] = { ad: s.veterinerAdSoyad, uzmanlik: s.uzmanlikAlani, slotlar: [] };
+                        }
+                        gruplar[s.veterinerId].slotlar.push(s);
+                    });
+
+                    var html = '';
+                    Object.keys(gruplar).forEach(function (vetId) {
+                        var g = gruplar[vetId];
+                        html += '<div class="mb-3">';
+                        html += '<h6 class="mb-2">' + g.ad + ' <small class="text-muted">(' + g.uzmanlik + ')</small></h6>';
+                        html += '<div class="d-flex flex-wrap gap-2">';
+                        g.slotlar.forEach(function (s) {
+                            html += '<button type="button" class="btn btn-sm btn-outline-success slot-btn" ' +
+                                'data-vet="' + s.veterinerId + '" data-saat="' + s.baslangicSaati + '">' +
+                                s.baslangicSaati + ' - ' + s.bitisSaati + '</button>';
+                        });
+                        html += '</div></div>';
+                    });
+
+                    $('#uygunSaatlerAlani').html(html);
+                });
+            }
+
+            $(document).on('click', '.slot-btn', function () {
+                $('#veterinerSecimi').val($(this).data('vet'));
+                $('#saatSecimi').val($(this).data('saat'));
+                $('.slot-btn').removeClass('btn-success text-white').addClass('btn-outline-success');
+                $(this).removeClass('btn-outline-success').addClass('btn-success text-white');
+            });
+
+            $('#hizmetSecimi, #tarihSecimi').on('change', uygunSaatleriYukle);
+            $('#uygunSaatleriGetirBtn').on('click', uygunSaatleriYukle);
+
+            uygunSaatleriYukle();
+        });
+    </script>
+}
