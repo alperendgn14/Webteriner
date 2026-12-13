@@ -55,6 +55,26 @@ builder.Services.AddScoped<IEvcilHayvanServisi, EvcilHayvanServisi>();
 builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
 builder.Services.AddScoped<IRaporlamaServisi, RaporlamaServisi>();
 
+builder.Services.AddHttpContextAccessor();
+
+// mvc çerezini bozmadan mcp için bearer token
+builder.Services.AddAuthentication()
+    .AddBearerToken(IdentityConstants.BearerScheme);
+
+// mcp ucu için yalnızca bearer kabul eden yetkilendirme 
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("McpYetki", policy =>
+    {
+        policy.AddAuthenticationSchemes(IdentityConstants.BearerScheme);
+        policy.RequireAuthenticatedUser();
+    });
+});
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
+
 var app = builder.Build();
 await VeriTohumlama.BaslatAsync(app.Services);
 
@@ -73,10 +93,12 @@ else
 app.UseHttpsRedirection();
 app.UseRouting();
 
+
 app.UseAuthorization();
 
 app.MapStaticAssets();
 
+app.MapMcp("/mcp").RequireAuthorization("McpYetki");
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
