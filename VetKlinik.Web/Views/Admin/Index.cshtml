@@ -3,46 +3,117 @@
     ViewData["Title"] = "Yönetim Paneli";
 }
 
-<h2 class="mb-4">Yönetim Paneli</h2>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="wt-section-title mb-1">Yönetim Paneli</h2>
+        <p class="text-muted mb-0">Klinik özet metrikleri ve REST API tabanlı canlı hizmet/ciro analizi</p>
+    </div>
+    <a asp-controller="Randevu" asp-action="Index" class="btn btn-primary">
+        <i class="bi bi-calendar2-check me-2"></i>Tüm Randevuları Yönet
+    </a>
+</div>
 
+<!-- KPI Özet Kartları -->
 <div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card border-primary h-100">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card wt-card-hover h-100">
             <div class="card-body">
-                <h6 class="text-muted">Klinikler</h6>
-                <h2 class="mb-3">@Model.KlinikSayisi</h2>
-                <a asp-controller="Klinik" asp-action="Index" class="btn btn-sm btn-outline-primary">Yönet</a>
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <span class="text-muted small fw-semibold">Klinikler</span>
+                        <h2 class="fw-bold mb-0 mt-1">@Model.KlinikSayisi</h2>
+                    </div>
+                    <div class="wt-icon-box wt-icon-blue"><i class="bi bi-hospital"></i></div>
+                </div>
+                <a asp-controller="Klinik" asp-action="Index" class="btn btn-sm btn-outline-primary w-100">Klinikleri Yönet</a>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card border-success h-100">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card wt-card-hover h-100">
             <div class="card-body">
-                <h6 class="text-muted">Hizmetler</h6>
-                <h2 class="mb-3">@Model.HizmetSayisi</h2>
-                <a asp-controller="Hizmet" asp-action="Index" class="btn btn-sm btn-outline-success">Yönet</a>
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <span class="text-muted small fw-semibold">Hizmetler</span>
+                        <h2 class="fw-bold mb-0 mt-1">@Model.HizmetSayisi</h2>
+                    </div>
+                    <div class="wt-icon-box wt-icon-teal"><i class="bi bi-clipboard2-pulse"></i></div>
+                </div>
+                <a asp-controller="Hizmet" asp-action="Index" class="btn btn-sm btn-outline-success w-100">Hizmetleri Yönet</a>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card border-info h-100">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card wt-card-hover h-100">
             <div class="card-body">
-                <h6 class="text-muted">Veteriner Hekimler</h6>
-                <h2 class="mb-3">@Model.VeterinerSayisi</h2>
-                <a asp-controller="Veteriner" asp-action="Index" class="btn btn-sm btn-outline-info">Yönet</a>
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <span class="text-muted small fw-semibold">Veteriner Hekimler</span>
+                        <h2 class="fw-bold mb-0 mt-1">@Model.VeterinerSayisi</h2>
+                    </div>
+                    <div class="wt-icon-box wt-icon-purple"><i class="bi bi-person-badge"></i></div>
+                </div>
+                <a asp-controller="Veteriner" asp-action="Index" class="btn btn-sm btn-outline-secondary w-100">Hekimleri Yönet</a>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card border-warning h-100">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card wt-card-hover h-100">
             <div class="card-body">
-                <h6 class="text-muted">Bekleyen Randevular</h6>
-                <h2 class="mb-3">@Model.BekleyenRandevuSayisi</h2>
-                <small class="text-muted d-block">Kayıtlı hayvan: @Model.EvcilHayvanSayisi</small>
-                <div class="mt-2">
-                    <a asp-controller="Randevu" asp-action="Index" class="btn btn-sm btn-outline-warning">Yönet</a>
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <span class="text-muted small fw-semibold">Bekleyen Randevular</span>
+                        <h2 class="fw-bold mb-0 mt-1">@Model.BekleyenRandevuSayisi</h2>
+                    </div>
+                    <div class="wt-icon-box wt-icon-amber"><i class="bi bi-hourglass-split"></i></div>
+                </div>
+                <small class="text-muted d-block mb-2">Kayıtlı evcil hayvan: <strong>@Model.EvcilHayvanSayisi</strong></small>
+                <a asp-controller="Randevu" asp-action="Index" class="btn btn-sm btn-outline-warning w-100">Randevuları İncele</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Canlı REST API + Chart.js Raporlama Bölümü -->
+<div class="card mb-4">
+    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-bar-chart-line me-2 text-success"></i>Hizmet Bazlı Randevu ve Ciro Raporu
+            </h5>
+            <small class="text-muted">Veriler <code>GET /api/raporlar/hizmet-ciro</code> REST API ucundan canlı çekilir</small>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <input type="date" id="raporBaslangic" class="form-control form-control-sm" style="width: auto;" title="Başlangıç Tarihi" />
+            <span class="text-muted small">—</span>
+            <input type="date" id="raporBitis" class="form-control form-control-sm" style="width: auto;" title="Bitiş Tarihi" />
+            <button type="button" id="raporFiltreleBtn" class="btn btn-sm btn-primary">
+                <i class="bi bi-funnel me-1"></i>Filtrele
+            </button>
+            <button type="button" id="raporSifirlaBtn" class="btn btn-sm btn-outline-secondary">Sıfırla</button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div id="raporUyari" class="alert alert-info d-none mb-0"></div>
+
+        <div id="grafikAlani" class="row g-4 align-items-center">
+            <div class="col-lg-7">
+                <h6 class="text-muted fw-semibold mb-3">Hizmetlere Göre Toplam Ciro (₺)</h6>
+                <div style="height: 290px;">
+                    <canvas id="ciroGrafigi"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <h6 class="text-muted fw-semibold mb-3">Hizmet Bazlı Randevu Dağılımı</h6>
+                <div style="height: 290px;">
+                    <canvas id="randevuGrafigi"></canvas>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="~/js/admin-rapor.js" asp-append-version="true"></script>
+}

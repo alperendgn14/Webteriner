@@ -1,76 +1,125 @@
 ﻿@using VetKlinik.Web.Models.Sabitler
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - VetKlinik</title>
+    <title>@ViewData["Title"] - Webteriner</title>
+    <script>
+        (function () {
+            var kayitli = localStorage.getItem('wt-theme');
+            var sistemKoyu = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            var tema = kayitli || (sistemKoyu ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-bs-theme', tema);
+        })();
+    </script>
     <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/VetKlinik.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VetKlinik</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+    
+    <div class="wt-bg-animated" aria-hidden="true">
+        <span class="wt-blob wt-blob-1"></span>
+        <span class="wt-blob wt-blob-2"></span>
+        <span class="wt-blob wt-blob-3"></span>
+        <span class="wt-blob wt-blob-4"></span>
+    </div>
+
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg wt-navbar">
+            <div class="container">
+                <a class="navbar-brand wt-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="wt-brand-icon"><i class="bi bi-heart-pulse-fill"></i></span>
+                    <span class="wt-brand-text">Webteriner</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
+                        aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="anaMenu">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door me-1"></i>Ana Sayfa
+                            </a>
                         </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="EvcilHayvan" asp-action="Index">
-                                    @(User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner) ? "Evcil Hayvanlar" : "Evcil Hayvanlarım")
+                                <a class="nav-link" asp-controller="EvcilHayvan" asp-action="Index">
+                                    <i class="bi bi-gitlab me-1"></i>@(User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner) ? "Evcil Hayvanlar" : "Evcil Hayvanlarım")
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Randevu" asp-action="Index">
-                                    @(User.IsInRole(Roller.Admin) ? "Randevular" : "Randevularım")
+                                <a class="nav-link" asp-controller="Randevu" asp-action="Index">
+                                    <i class="bi bi-calendar2-check me-1"></i>@(User.IsInRole(Roller.Admin) ? "Randevular" : "Randevularım")
                                 </a>
                             </li>
                         }
                         @if (User.IsInRole(Roller.Admin))
                         {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Admin" asp-action="Index">Yönetim Paneli</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Klinik" asp-action="Index">Klinikler</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Hizmet" asp-action="Index">Hizmetler</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Veteriner" asp-action="Index">Veterinerler</a>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-shield-lock me-1"></i>Yönetim
+                                </a>
+                                <ul class="dropdown-menu rounded-4">
+                                    <li>
+                                        <a class="dropdown-item py-2" asp-controller="Admin" asp-action="Index">
+                                            <i class="bi bi-speedometer2 me-2 text-primary"></i>Yönetim Paneli & Raporlar
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <a class="dropdown-item py-2" asp-controller="Klinik" asp-action="Index">
+                                            <i class="bi bi-hospital me-2 text-success"></i>Klinikler
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-2" asp-controller="Hizmet" asp-action="Index">
+                                            <i class="bi bi-clipboard2-pulse me-2 text-info"></i>Hizmetler
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-2" asp-controller="Veteriner" asp-action="Index">
+                                            <i class="bi bi-person-badge me-2 text-warning"></i>Veteriner Hekimler
+                                        </a>
+                                    </li>
+                                </ul>
                             </li>
                         }
                     </ul>
-                    <partial name="_LoginPartial" />
+
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" id="wtThemeToggle" class="wt-theme-toggle" title="Koyu Temaya Geç" aria-label="Koyu Temaya Geç">
+                            <i id="wtThemeIcon" class="bi bi-moon-stars-fill"></i>
+                        </button>
+                        <partial name="_LoginPartial" />
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    <div class="container my-4 flex-grow-1">
+        <main role="main">
             @if (TempData["Basari"] is string basariMesaji)
             {
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    @basariMesaji
+                <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                    <i class="bi bi-check-circle-fill fs-5"></i>
+                    <div>@basariMesaji</div>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
                 </div>
             }
             @if (TempData["Hata"] is string hataMesaji)
             {
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    @hataMesaji
+                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                    <div>@hataMesaji</div>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
                 </div>
             }
@@ -78,11 +127,20 @@
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - VetKlinik - <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+    <footer class="wt-footer">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-heart-pulse-fill text-success"></i>
+                <strong class="wt-brand-text">Webteriner</strong>
+                <span>&copy; 2026 — Akıllı Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
+            </div>
+            <div class="small d-flex align-items-center gap-3">
+                <a class="text-decoration-none text-muted" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+                <span class="badge wt-badge-gradient">ASP.NET Core MVC + REST API + MCP</span>
+            </div>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

@@ -1,14 +1,33 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using VetKlinik.Web.Models;
+using VetKlinik.Web.Models.ViewModels;
+using VetKlinik.Web.Services.Interfaces;
 
 namespace VetKlinik.Web.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly IKlinikYonetimServisi _klinikServisi;
+    private readonly IRaporlamaServisi _raporlamaServisi;
+
+    public HomeController(
+        IKlinikYonetimServisi klinikServisi,
+        IRaporlamaServisi raporlamaServisi)
     {
-        return View();
+        _klinikServisi = klinikServisi;
+        _raporlamaServisi = raporlamaServisi;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        var model = new AnaSayfaViewModel
+        {
+            Hizmetler = await _klinikServisi.TumHizmetleriGetirAsync(),
+            Veterinerler = await _raporlamaServisi.VeterinerleriFiltreleAsync()
+        };
+
+        return View(model);
     }
 
     public IActionResult Privacy()
