@@ -158,6 +158,24 @@ Seçilen hizmetin süresi ve hekimin müsaitlik çizelgesine göre boş saatleri
 
 ![Admin Paneli ve Grafikler](docs/screenshots/05-admin-grafikler.png)
 
+
+### MCP Inspector Test Ekran Görüntüleri
+
+#### `evcil_hayvanlarim` Aracı — Kullanıcıya Ait Evcil Hayvanları Listeleme
+![MCP Inspector Evcil Hayvanlarım](docs/screenshots/07-mcp-evcil-hayvanlarim.png)
+
+#### `asi_takvimi` Aracı — Geçmiş ve Yaklaşan Aşı Sorgulama
+![MCP Inspector Aşı Takvimi](docs/screenshots/06-mcp-asi-takvimi.png)
+
+#### `uygun_saatler` Aracı — Boş Hekim ve Saat Aralıklarını Listeleme
+![MCP Inspector Uygun Saatler](docs/screenshots/09-mcp-uygun-saatler.png)
+
+#### `randevu_olustur` Aracı — Yeni Randevu Oluşturma (Veri Yazma)
+![MCP Inspector Randevu Oluşturma](docs/screenshots/08-mcp-randevu-olustur.png)
+
+#### `randevu_olustur` Aracı — Çakışma Kontrolü Uyarısı
+![MCP Inspector Randevu Çakışma Kontrolü](docs/screenshots/08-mcp-randevu-cakisma.png)
+
 ---
 
 ## 6. REST API Uçları ve Örnek İstek/Cevap
