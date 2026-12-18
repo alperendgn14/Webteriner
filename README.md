@@ -1,8 +1,8 @@
 # Webteriner — Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
-* **Öğrenci Numarası:** `[ÖĞRENCİ NUMARANIZ]`
-* **Adı Soyadı:** `[ADINIZ SOYADINIZ]`
-* **Ders Grubu:** `[DERS GRUBUNUZ, örn: 1-A]`
+* **Öğrenci Numarası:** `b241200010`
+* **Adı Soyadı:** `Muhammet Alperen DOĞAN`
+* **Ders Grubu:** `A`
 * **GitHub Deposu:** https://github.com/alperendgn14/webteriner
 
 ---
